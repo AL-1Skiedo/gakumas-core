@@ -1,0 +1,21 @@
+#pragma kernel ReadPacked
+
+Texture2D<float4> _BloomSnapshot;
+RWStructuredBuffer<uint> _BloomWords;
+
+[numthreads(8,8,1)]
+void ReadPacked(uint3 id : SV_DispatchThreadID)
+{
+    uint width,height;
+    _BloomSnapshot.GetDimensions(width,height);
+    if (id.x>=width || id.y>=height) return;
+
+    // Native texel order, without UV transforms or filtering. Binary16 has
+    // the same five exponent bits and bias as R11/G11/B10. Each finite
+    // value (including a subnormal) fits exactly with 4/4/5 trailing zeros.
+    uint3 bits=f32tof16(_BloomSnapshot.Load(int3(id.xy,0)).rgb);
+    uint packed=(bits.r>>4) | ((bits.g>>4)<<11) | ((bits.b>>5)<<22);
+    // Reject any unexpected loss through the existing nonfinite check.
+    if ((((bits.r|bits.g)&0x800fu) | (bits.b&0x801fu))!=0) packed=0xffffffffu;
+    _BloomWords[id.y*width+id.x]=packed;
+}

@@ -1,0 +1,9 @@
+// Editor diagnostics only. Read the global clock from the same command buffer as the draw.
+#pragma kernel Capture
+float4 _Time;
+RWStructuredBuffer<float4> _ClockReadback;
+[numthreads(1,1,1)]
+void Capture(uint3 id : SV_DispatchThreadID)
+{
+    _ClockReadback[id.x] = _Time;
+}

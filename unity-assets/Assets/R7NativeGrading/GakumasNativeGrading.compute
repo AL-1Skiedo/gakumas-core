@@ -1,0 +1,292 @@
+// 原 LutBuilder3D KBuild kernel0，EXACT_ORIGINAL 仅限归档程序合同。
+// 新项目实现的运行分支选择与完整画面仍为 APPROX_TEMP。
+#pragma kernel KBuild
+cbuffer NativeGrading : register(b0) { float4 _NativeGradeCB[28]; };
+RWTexture3D<float4> _OutputTexture : register(u0);
+[numthreads(4,4,4)]
+void KBuild(uint3 dispatchID : SV_DispatchThreadID) {
+    precise float4 r0=0,r1=0,r2=0,r3=0,r4=0,r5=0;
+    // 原汇编行 23: utof r0.xyz, vThreadID.xyzx
+    r0.xyz = float3((dispatchID).xyz);
+    // 原汇编行 24: mad r0.xyz, r0.xyzx, cb0[0].yyyy, l(-0.386036, -0.386036, -0.386036, 0.000000)
+    r0.xyz = mad((r0.xyzx).xyz,(_NativeGradeCB[0].yyyy).xyz,(asfloat(uint4(0xbec5a683u,0xbec5a683u,0xbec5a683u,0x00000000u))).xyz);
+    // 原汇编行 25: mul r0.xyz, r0.xyzx, l(13.605482, 13.605482, 13.605482, 0.000000)
+    r0.xyz = (r0.xyzx).xyz * (asfloat(uint4(0x4159b00eu,0x4159b00eu,0x4159b00eu,0x00000000u))).xyz;
+    // 原汇编行 26: exp r0.xyz, r0.xyzx
+    r0.xyz = exp2((r0.xyzx).xyz);
+    // 原汇编行 27: add r0.xyz, r0.xyzx, l(-0.047996, -0.047996, -0.047996, 0.000000)
+    r0.xyz = (r0.xyzx).xyz + (asfloat(uint4(0xbd449774u,0xbd449774u,0xbd449774u,0x00000000u))).xyz;
+    // 原汇编行 28: mul r0.xyz, r0.xyzx, l(0.180000, 0.180000, 0.180000, 0.000000)
+    r0.xyz = (r0.xyzx).xyz * (asfloat(uint4(0x3e3851ebu,0x3e3851ebu,0x3e3851ebu,0x00000000u))).xyz;
+    // 原汇编行 29: dp3 r1.x, l(0.390405, 0.549941, 0.008926, 0.000000), r0.xyzx
+    r1.x = dot((asfloat(uint4(0x3ec7e32au,0x3f0cc8efu,0x3c123fb3u,0x00000000u))).xyz,(r0.xyzx).xyz);
+    // 原汇编行 30: dp3 r1.y, l(0.070842, 0.963172, 0.001358, 0.000000), r0.xyzx
+    r1.y = dot((asfloat(uint4(0x3d911567u,0x3f769271u,0x3ab1f688u,0x00000000u))).xyz,(r0.xyzx).xyz);
+    // 原汇编行 31: dp3 r1.z, l(0.023108, 0.128021, 0.936245, 0.000000), r0.xyzx
+    r1.z = dot((asfloat(uint4(0x3cbd4d68u,0x3e0317f0u,0x3f6fadc1u,0x00000000u))).xyz,(r0.xyzx).xyz);
+    // 原汇编行 32: mul r0.xyz, r1.xyzx, cb0[2].xyzx
+    r0.xyz = (r1.xyzx).xyz * (_NativeGradeCB[2].xyzx).xyz;
+    // 原汇编行 33: dp3 r1.x, l(2.858470, -1.628790, -0.024891, 0.000000), r0.xyzx
+    r1.x = dot((asfloat(uint4(0x4036f12cu,0xbfd07c31u,0xbccbe836u,0x00000000u))).xyz,(r0.xyzx).xyz);
+    // 原汇编行 34: dp3 r1.y, l(-0.210182, 1.158200, 0.000324, 0.000000), r0.xyzx
+    r1.y = dot((asfloat(uint4(0xbe5739f3u,0x3f943fe6u,0x39aa0442u,0x00000000u))).xyz,(r0.xyzx).xyz);
+    // 原汇编行 35: dp3 r1.z, l(-0.041812, -0.118169, 1.068670, 0.000000), r0.xyzx
+    r1.z = dot((asfloat(uint4(0xbd2b430fu,0xbdf20297u,0x3f88ca2eu,0x00000000u))).xyz,(r0.xyzx).xyz);
+    // 原汇编行 36: mad r0.xyz, r1.xyzx, l(5.555556, 5.555556, 5.555556, 0.000000), l(0.047996, 0.047996, 0.047996, 0.000000)
+    r0.xyz = mad((r1.xyzx).xyz,(asfloat(uint4(0x40b1c71du,0x40b1c71du,0x40b1c71du,0x00000000u))).xyz,(asfloat(uint4(0x3d449774u,0x3d449774u,0x3d449774u,0x00000000u))).xyz);
+    // 原汇编行 37: max r0.xyz, r0.xyzx, l(0.000000, 0.000000, 0.000000, 0.000000)
+    r0.xyz = max((r0.xyzx).xyz,(asfloat(uint4(0x00000000u,0x00000000u,0x00000000u,0x00000000u))).xyz);
+    // 原汇编行 38: log r0.xyz, r0.xyzx
+    r0.xyz = log2((r0.xyzx).xyz);
+    // 原汇编行 39: mad r0.xyz, r0.xyzx, l(0.073500, 0.073500, 0.073500, 0.000000), l(-0.027552, -0.027552, -0.027552, 0.000000)
+    r0.xyz = mad((r0.xyzx).xyz,(asfloat(uint4(0x3d96870eu,0x3d96870eu,0x3d96870eu,0x00000000u))).xyz,(asfloat(uint4(0xbce1b590u,0xbce1b590u,0xbce1b590u,0x00000000u))).xyz);
+    // 原汇编行 40: mad r0.xyz, r0.xyzx, cb0[7].zzzz, l(0.027552, 0.027552, 0.027552, 0.000000)
+    r0.xyz = mad((r0.xyzx).xyz,(_NativeGradeCB[7].zzzz).xyz,(asfloat(uint4(0x3ce1b590u,0x3ce1b590u,0x3ce1b590u,0x00000000u))).xyz);
+    // 原汇编行 41: mul r0.xyz, r0.xyzx, l(13.605482, 13.605482, 13.605482, 0.000000)
+    r0.xyz = (r0.xyzx).xyz * (asfloat(uint4(0x4159b00eu,0x4159b00eu,0x4159b00eu,0x00000000u))).xyz;
+    // 原汇编行 42: exp r0.xyz, r0.xyzx
+    r0.xyz = exp2((r0.xyzx).xyz);
+    // 原汇编行 43: add r0.xyz, r0.xyzx, l(-0.047996, -0.047996, -0.047996, 0.000000)
+    r0.xyz = (r0.xyzx).xyz + (asfloat(uint4(0xbd449774u,0xbd449774u,0xbd449774u,0x00000000u))).xyz;
+    // 原汇编行 44: mul r0.xyz, r0.xyzx, cb0[3].xyzx
+    r0.xyz = (r0.xyzx).xyz * (_NativeGradeCB[3].xyzx).xyz;
+    // 原汇编行 45: mul r0.xyz, r0.xyzx, l(0.180000, 0.180000, 0.180000, 0.000000)
+    r0.xyz = (r0.xyzx).xyz * (asfloat(uint4(0x3e3851ebu,0x3e3851ebu,0x3e3851ebu,0x00000000u))).xyz;
+    // 原汇编行 46: max r0.xyz, r0.xyzx, l(0.000000, 0.000000, 0.000000, 0.000000)
+    r0.xyz = max((r0.xyzx).xyz,(asfloat(uint4(0x00000000u,0x00000000u,0x00000000u,0x00000000u))).xyz);
+    // 原汇编行 47: log r0.xyz, r0.xyzx
+    r0.xyz = log2((r0.xyzx).xyz);
+    // 原汇编行 48: mul r0.xyz, r0.xyzx, l(0.454545, 0.454545, 0.454545, 0.000000)
+    r0.xyz = (r0.xyzx).xyz * (asfloat(uint4(0x3ee8ba2fu,0x3ee8ba2fu,0x3ee8ba2fu,0x00000000u))).xyz;
+    // 原汇编行 49: exp r0.xyz, r0.xyzx
+    r0.xyz = exp2((r0.xyzx).xyz);
+    // 原汇编行 50: add r1.xyz, r0.xyzx, r0.xyzx
+    r1.xyz = (r0.xyzx).xyz + (r0.xyzx).xyz;
+    // 原汇编行 51: mul r2.xyz, r0.xyzx, r0.xyzx
+    r2.xyz = (r0.xyzx).xyz * (r0.xyzx).xyz;
+    // 原汇编行 52: min r3.xyz, r0.xyzx, l(1.000000, 1.000000, 1.000000, 0.000000)
+    r3.xyz = min((r0.xyzx).xyz,(asfloat(uint4(0x3f800000u,0x3f800000u,0x3f800000u,0x00000000u))).xyz);
+    // 原汇编行 53: sqrt r0.xyz, r0.xyzx
+    r0.xyz = sqrt((r0.xyzx).xyz);
+    // 原汇编行 54: dp3 r0.w, r3.xyzx, l(0.212673, 0.715152, 0.072175, 0.000000)
+    r0.w = dot((r3.xyzx).xyz,(asfloat(uint4(0x3e59c6edu,0x3f371437u,0x3d93d07du,0x00000000u))).xyz);
+    // 原汇编行 55: add_sat r0.w, r0.w, cb0[15].w
+    r0.w = saturate((r0.w).x + (_NativeGradeCB[15].w).x);
+    // 原汇编行 56: add r1.w, -r0.w, l(1.000000)
+    r1.w = (-r0.w).x + (asfloat(0x3f800000u)).x;
+    // 原汇编行 57: add r3.xyz, cb0[15].xyzx, l(-0.500000, -0.500000, -0.500000, 0.000000)
+    r3.xyz = (_NativeGradeCB[15].xyzx).xyz + (asfloat(uint4(0xbf000000u,0xbf000000u,0xbf000000u,0x00000000u))).xyz;
+    // 原汇编行 58: mad r3.xyz, r1.wwww, r3.xyzx, l(0.500000, 0.500000, 0.500000, 0.000000)
+    r3.xyz = mad((r1.wwww).xyz,(r3.xyzx).xyz,(asfloat(uint4(0x3f000000u,0x3f000000u,0x3f000000u,0x00000000u))).xyz);
+    // 原汇编行 59: mad r4.xyz, -r3.xyzx, l(2.000000, 2.000000, 2.000000, 0.000000), l(1.000000, 1.000000, 1.000000, 0.000000)
+    r4.xyz = mad((-r3.xyzx).xyz,(asfloat(uint4(0x40000000u,0x40000000u,0x40000000u,0x00000000u))).xyz,(asfloat(uint4(0x3f800000u,0x3f800000u,0x3f800000u,0x00000000u))).xyz);
+    // 原汇编行 60: mul r2.xyz, r2.xyzx, r4.xyzx
+    r2.xyz = (r2.xyzx).xyz * (r4.xyzx).xyz;
+    // 原汇编行 61: mad r2.xyz, r1.xyzx, r3.xyzx, r2.xyzx
+    r2.xyz = mad((r1.xyzx).xyz,(r3.xyzx).xyz,(r2.xyzx).xyz);
+    // 原汇编行 62: ge r4.xyz, r3.xyzx, l(0.500000, 0.500000, 0.500000, 0.000000)
+    r4.xyz = asfloat(-int3((r3.xyzx).xyz >= (asfloat(uint4(0x3f000000u,0x3f000000u,0x3f000000u,0x00000000u))).xyz));
+    // 原汇编行 63: movc r5.xyz, r4.xyzx, l(0,0,0,0), l(1.000000,1.000000,1.000000,0)
+    r5.xyz = (asuint((r4.xyzx).xyz) != 0u) ? (asfloat(uint4(0x00000000u,0x00000000u,0x00000000u,0x00000000u))).xyz : (asfloat(uint4(0x3f800000u,0x3f800000u,0x3f800000u,0x00000000u))).xyz;
+    // 原汇编行 64: and r4.xyz, r4.xyzx, l(0x3f800000, 0x3f800000, 0x3f800000, 0)
+    r4.xyz = asfloat(asuint((r4.xyzx).xyz) & asuint((asfloat(uint4(0x3f800000u,0x3f800000u,0x3f800000u,0x00000000u))).xyz));
+    // 原汇编行 65: mul r2.xyz, r2.xyzx, r5.xyzx
+    r2.xyz = (r2.xyzx).xyz * (r5.xyzx).xyz;
+    // 原汇编行 66: add r5.xyz, -r3.xyzx, l(1.000000, 1.000000, 1.000000, 0.000000)
+    r5.xyz = (-r3.xyzx).xyz + (asfloat(uint4(0x3f800000u,0x3f800000u,0x3f800000u,0x00000000u))).xyz;
+    // 原汇编行 67: mad r3.xyz, r3.xyzx, l(2.000000, 2.000000, 2.000000, 0.000000), l(-1.000000, -1.000000, -1.000000, 0.000000)
+    r3.xyz = mad((r3.xyzx).xyz,(asfloat(uint4(0x40000000u,0x40000000u,0x40000000u,0x00000000u))).xyz,(asfloat(uint4(0xbf800000u,0xbf800000u,0xbf800000u,0x00000000u))).xyz);
+    // 原汇编行 68: mul r1.xyz, r1.xyzx, r5.xyzx
+    r1.xyz = (r1.xyzx).xyz * (r5.xyzx).xyz;
+    // 原汇编行 69: mad r0.xyz, r0.xyzx, r3.xyzx, r1.xyzx
+    r0.xyz = mad((r0.xyzx).xyz,(r3.xyzx).xyz,(r1.xyzx).xyz);
+    // 原汇编行 70: mad r0.xyz, r0.xyzx, r4.xyzx, r2.xyzx
+    r0.xyz = mad((r0.xyzx).xyz,(r4.xyzx).xyz,(r2.xyzx).xyz);
+    // 原汇编行 71: add r1.xyz, r0.xyzx, r0.xyzx
+    r1.xyz = (r0.xyzx).xyz + (r0.xyzx).xyz;
+    // 原汇编行 72: mul r2.xyz, r0.xyzx, r0.xyzx
+    r2.xyz = (r0.xyzx).xyz * (r0.xyzx).xyz;
+    // 原汇编行 73: sqrt r0.xyz, r0.xyzx
+    r0.xyz = sqrt((r0.xyzx).xyz);
+    // 原汇编行 74: add r3.xyz, cb0[16].xyzx, l(-0.500000, -0.500000, -0.500000, 0.000000)
+    r3.xyz = (_NativeGradeCB[16].xyzx).xyz + (asfloat(uint4(0xbf000000u,0xbf000000u,0xbf000000u,0x00000000u))).xyz;
+    // 原汇编行 75: mad r3.xyz, r0.wwww, r3.xyzx, l(0.500000, 0.500000, 0.500000, 0.000000)
+    r3.xyz = mad((r0.wwww).xyz,(r3.xyzx).xyz,(asfloat(uint4(0x3f000000u,0x3f000000u,0x3f000000u,0x00000000u))).xyz);
+    // 原汇编行 76: mad r4.xyz, -r3.xyzx, l(2.000000, 2.000000, 2.000000, 0.000000), l(1.000000, 1.000000, 1.000000, 0.000000)
+    r4.xyz = mad((-r3.xyzx).xyz,(asfloat(uint4(0x40000000u,0x40000000u,0x40000000u,0x00000000u))).xyz,(asfloat(uint4(0x3f800000u,0x3f800000u,0x3f800000u,0x00000000u))).xyz);
+    // 原汇编行 77: mul r2.xyz, r2.xyzx, r4.xyzx
+    r2.xyz = (r2.xyzx).xyz * (r4.xyzx).xyz;
+    // 原汇编行 78: mad r2.xyz, r1.xyzx, r3.xyzx, r2.xyzx
+    r2.xyz = mad((r1.xyzx).xyz,(r3.xyzx).xyz,(r2.xyzx).xyz);
+    // 原汇编行 79: ge r4.xyz, r3.xyzx, l(0.500000, 0.500000, 0.500000, 0.000000)
+    r4.xyz = asfloat(-int3((r3.xyzx).xyz >= (asfloat(uint4(0x3f000000u,0x3f000000u,0x3f000000u,0x00000000u))).xyz));
+    // 原汇编行 80: movc r5.xyz, r4.xyzx, l(0,0,0,0), l(1.000000,1.000000,1.000000,0)
+    r5.xyz = (asuint((r4.xyzx).xyz) != 0u) ? (asfloat(uint4(0x00000000u,0x00000000u,0x00000000u,0x00000000u))).xyz : (asfloat(uint4(0x3f800000u,0x3f800000u,0x3f800000u,0x00000000u))).xyz;
+    // 原汇编行 81: and r4.xyz, r4.xyzx, l(0x3f800000, 0x3f800000, 0x3f800000, 0)
+    r4.xyz = asfloat(asuint((r4.xyzx).xyz) & asuint((asfloat(uint4(0x3f800000u,0x3f800000u,0x3f800000u,0x00000000u))).xyz));
+    // 原汇编行 82: mul r2.xyz, r2.xyzx, r5.xyzx
+    r2.xyz = (r2.xyzx).xyz * (r5.xyzx).xyz;
+    // 原汇编行 83: add r5.xyz, -r3.xyzx, l(1.000000, 1.000000, 1.000000, 0.000000)
+    r5.xyz = (-r3.xyzx).xyz + (asfloat(uint4(0x3f800000u,0x3f800000u,0x3f800000u,0x00000000u))).xyz;
+    // 原汇编行 84: mad r3.xyz, r3.xyzx, l(2.000000, 2.000000, 2.000000, 0.000000), l(-1.000000, -1.000000, -1.000000, 0.000000)
+    r3.xyz = mad((r3.xyzx).xyz,(asfloat(uint4(0x40000000u,0x40000000u,0x40000000u,0x00000000u))).xyz,(asfloat(uint4(0xbf800000u,0xbf800000u,0xbf800000u,0x00000000u))).xyz);
+    // 原汇编行 85: mul r1.xyz, r1.xyzx, r5.xyzx
+    r1.xyz = (r1.xyzx).xyz * (r5.xyzx).xyz;
+    // 原汇编行 86: mad r0.xyz, r0.xyzx, r3.xyzx, r1.xyzx
+    r0.xyz = mad((r0.xyzx).xyz,(r3.xyzx).xyz,(r1.xyzx).xyz);
+    // 原汇编行 87: mad r0.xyz, r0.xyzx, r4.xyzx, r2.xyzx
+    r0.xyz = mad((r0.xyzx).xyz,(r4.xyzx).xyz,(r2.xyzx).xyz);
+    // 原汇编行 88: log r0.xyz, |r0.xyzx|
+    r0.xyz = log2((abs(r0.xyzx)).xyz);
+    // 原汇编行 89: mul r0.xyz, r0.xyzx, l(2.200000, 2.200000, 2.200000, 0.000000)
+    r0.xyz = (r0.xyzx).xyz * (asfloat(uint4(0x400ccccdu,0x400ccccdu,0x400ccccdu,0x00000000u))).xyz;
+    // 原汇编行 90: exp r0.xyz, r0.xyzx
+    r0.xyz = exp2((r0.xyzx).xyz);
+    // 原汇编行 91: dp3 r1.x, r0.xyzx, cb0[4].xyzx
+    r1.x = dot((r0.xyzx).xyz,(_NativeGradeCB[4].xyzx).xyz);
+    // 原汇编行 92: dp3 r1.y, r0.xyzx, cb0[5].xyzx
+    r1.y = dot((r0.xyzx).xyz,(_NativeGradeCB[5].xyzx).xyz);
+    // 原汇编行 93: dp3 r1.z, r0.xyzx, cb0[6].xyzx
+    r1.z = dot((r0.xyzx).xyz,(_NativeGradeCB[6].xyzx).xyz);
+    // 原汇编行 94: mul r0.xyz, r1.xyzx, cb0[12].xyzx
+    r0.xyz = (r1.xyzx).xyz * (_NativeGradeCB[12].xyzx).xyz;
+    // 原汇编行 95: dp3 r0.w, r1.xyzx, l(0.212673, 0.715152, 0.072175, 0.000000)
+    r0.w = dot((r1.xyzx).xyz,(asfloat(uint4(0x3e59c6edu,0x3f371437u,0x3d93d07du,0x00000000u))).xyz);
+    // 原汇编行 96: add r2.xy, r0.wwww, -cb0[14].xzxx
+    r2.xy = (r0.wwww).xy + (-_NativeGradeCB[14].xzxx).xy;
+    // 原汇编行 97: add r2.zw, -cb0[14].xxxz, cb0[14].yyyw
+    r2.zw = (-_NativeGradeCB[14].xxxz).zw + (_NativeGradeCB[14].yyyw).zw;
+    // 原汇编行 98: div r2.zw, l(1.000000, 1.000000, 1.000000, 1.000000), r2.zzzw
+    r2.zw = (asfloat(uint4(0x3f800000u,0x3f800000u,0x3f800000u,0x3f800000u))).zw / (r2.zzzw).zw;
+    // 原汇编行 99: mul_sat r2.xy, r2.zwzz, r2.xyxx
+    r2.xy = saturate((r2.zwzz).xy * (r2.xyxx).xy);
+    // 原汇编行 100: mad r2.zw, r2.xxxy, l(0.000000, 0.000000, -2.000000, -2.000000), l(0.000000, 0.000000, 3.000000, 3.000000)
+    r2.zw = mad((r2.xxxy).zw,(asfloat(uint4(0x00000000u,0x00000000u,0xc0000000u,0xc0000000u))).zw,(asfloat(uint4(0x00000000u,0x00000000u,0x40400000u,0x40400000u))).zw);
+    // 原汇编行 101: mul r2.xy, r2.xyxx, r2.xyxx
+    r2.xy = (r2.xyxx).xy * (r2.xyxx).xy;
+    // 原汇编行 102: mad r0.w, -r2.z, r2.x, l(1.000000)
+    r0.w = mad((-r2.z).x,(r2.x).x,(asfloat(0x3f800000u)).x);
+    // 原汇编行 103: add r1.w, -r0.w, l(1.000000)
+    r1.w = (-r0.w).x + (asfloat(0x3f800000u)).x;
+    // 原汇编行 104: mad r1.w, -r2.w, r2.y, r1.w
+    r1.w = mad((-r2.w).x,(r2.y).x,(r1.w).x);
+    // 原汇编行 105: mul r2.x, r2.y, r2.w
+    r2.x = (r2.y).x * (r2.w).x;
+    // 原汇编行 106: mul r0.xyz, r0.xyzx, r1.wwww
+    r0.xyz = (r0.xyzx).xyz * (r1.wwww).xyz;
+    // 原汇编行 107: mul r2.yzw, r1.xxyz, cb0[11].xxyz
+    r2.yzw = (r1.xxyz).yzw * (_NativeGradeCB[11].xxyz).yzw;
+    // 原汇编行 108: mul r1.xyz, r1.xyzx, cb0[13].xyzx
+    r1.xyz = (r1.xyzx).xyz * (_NativeGradeCB[13].xyzx).xyz;
+    // 原汇编行 109: mad r0.xyz, r2.yzwy, r0.wwww, r0.xyzx
+    r0.xyz = mad((r2.yzwy).xyz,(r0.wwww).xyz,(r0.xyzx).xyz);
+    // 原汇编行 110: mad r0.xyz, r1.xyzx, r2.xxxx, r0.xyzx
+    r0.xyz = mad((r1.xyzx).xyz,(r2.xxxx).xyz,(r0.xyzx).xyz);
+    // 原汇编行 111: mad r0.xyz, r0.xyzx, cb0[10].xyzx, cb0[8].xyzx
+    r0.xyz = mad((r0.xyzx).xyz,(_NativeGradeCB[10].xyzx).xyz,(_NativeGradeCB[8].xyzx).xyz);
+    // 原汇编行 112: lt r1.xyz, l(0.000000, 0.000000, 0.000000, 0.000000), r0.xyzx
+    r1.xyz = asfloat(-int3((asfloat(uint4(0x00000000u,0x00000000u,0x00000000u,0x00000000u))).xyz < (r0.xyzx).xyz));
+    // 原汇编行 113: lt r2.xyz, r0.xyzx, l(0.000000, 0.000000, 0.000000, 0.000000)
+    r2.xyz = asfloat(-int3((r0.xyzx).xyz < (asfloat(uint4(0x00000000u,0x00000000u,0x00000000u,0x00000000u))).xyz));
+    // 原汇编行 114: log r0.xyz, |r0.xyzx|
+    r0.xyz = log2((abs(r0.xyzx)).xyz);
+    // 原汇编行 115: mul r0.xyz, r0.xyzx, cb0[9].xyzx
+    r0.xyz = (r0.xyzx).xyz * (_NativeGradeCB[9].xyzx).xyz;
+    // 原汇编行 116: exp r0.xyz, r0.xyzx
+    r0.xyz = exp2((r0.xyzx).xyz);
+    // 原汇编行 117: iadd r1.xyz, -r1.xyzx, r2.xyzx
+    r1.xyz = asfloat(-asint((r1.xyzx).xyz) + asint((r2.xyzx).xyz));
+    // 原汇编行 118: itof r1.xyz, r1.xyzx
+    r1.xyz = float3(asint((r1.xyzx).xyz));
+    // 原汇编行 119: mul r2.xyw, r0.yzyx, r1.yzyx
+    r2.xyw = (r0.yzyx).xyw * (r1.yzyx).xyw;
+    // 原汇编行 120: mov r3.xy, r2.yxyy
+    r3.xy = (r2.yxyy).xy;
+    // 原汇编行 121: mad r0.xy, r1.yzyy, r0.yzyy, -r3.xyxx
+    r0.xy = mad((r1.yzyy).xy,(r0.yzyy).xy,(-r3.xyxx).xy);
+    // 原汇编行 122: ge r1.x, r3.y, r2.y
+    r1.x = asfloat(-int((r3.y).x >= (r2.y).x));
+    // 原汇编行 123: and r1.x, r1.x, l(0x3f800000)
+    r1.x = asfloat(asuint((r1.x).x) & asuint((asfloat(0x3f800000u)).x));
+    // 原汇编行 124: mov r3.zw, l(0,0,-1.000000,0.666667)
+    r3.zw = (asfloat(uint4(0x00000000u,0x00000000u,0xbf800000u,0x3f2aaaabu))).zw;
+    // 原汇编行 125: mov r0.zw, l(0,0,1.000000,-1.000000)
+    r0.zw = (asfloat(uint4(0x00000000u,0x00000000u,0x3f800000u,0xbf800000u))).zw;
+    // 原汇编行 126: mad r0.xyzw, r1.xxxx, r0.xyzw, r3.xyzw
+    r0.xyzw = mad((r1.xxxx),(r0.xyzw),(r3.xyzw));
+    // 原汇编行 127: ge r1.x, r2.w, r0.x
+    r1.x = asfloat(-int((r2.w).x >= (r0.x).x));
+    // 原汇编行 128: and r1.x, r1.x, l(0x3f800000)
+    r1.x = asfloat(asuint((r1.x).x) & asuint((asfloat(0x3f800000u)).x));
+    // 原汇编行 129: mov r2.xyz, r0.xywx
+    r2.xyz = (r0.xywx).xyz;
+    // 原汇编行 130: mov r0.xyw, r2.wywx
+    r0.xyw = (r2.wywx).xyw;
+    // 原汇编行 131: add r0.xyzw, -r2.xyzw, r0.xyzw
+    r0.xyzw = (-r2.xyzw) + (r0.xyzw);
+    // 原汇编行 132: mad r0.xyzw, r1.xxxx, r0.xyzw, r2.xyzw
+    r0.xyzw = mad((r1.xxxx),(r0.xyzw),(r2.xyzw));
+    // 原汇编行 133: min r1.x, r0.y, r0.w
+    r1.x = min((r0.y).x,(r0.w).x);
+    // 原汇编行 134: add r1.x, r0.x, -r1.x
+    r1.x = (r0.x).x + (-r1.x).x;
+    // 原汇编行 135: mad r1.y, r1.x, l(6.000000), l(0.000100)
+    r1.y = mad((r1.x).x,(asfloat(0x40c00000u)).x,(asfloat(0x38d1b717u)).x);
+    // 原汇编行 136: add r0.y, -r0.y, r0.w
+    r0.y = (-r0.y).x + (r0.w).x;
+    // 原汇编行 137: div r0.y, r0.y, r1.y
+    r0.y = (r0.y).x / (r1.y).x;
+    // 原汇编行 138: add r0.y, r0.y, r0.z
+    r0.y = (r0.y).x + (r0.z).x;
+    // 原汇编行 139: add r0.y, |r0.y|, cb0[7].x
+    r0.y = (abs(r0.y)).x + (_NativeGradeCB[7].x).x;
+    // 原汇编行 140: lt r0.z, l(1.000000), r0.y
+    r0.z = asfloat(-int((asfloat(0x3f800000u)).x < (r0.y).x));
+    // 原汇编行 141: add r1.yz, r0.yyyy, l(0.000000, 1.000000, -1.000000, 0.000000)
+    r1.yz = (r0.yyyy).yz + (asfloat(uint4(0x00000000u,0x3f800000u,0xbf800000u,0x00000000u))).yz;
+    // 原汇编行 142: movc r0.z, r0.z, r1.z, r0.y
+    r0.z = (asuint((r0.z).x) != 0u) ? (r1.z).x : (r0.y).x;
+    // 原汇编行 143: lt r0.y, r0.y, l(0.000000)
+    r0.y = asfloat(-int((r0.y).x < (asfloat(0x00000000u)).x));
+    // 原汇编行 144: movc r0.y, r0.y, r1.y, r0.z
+    r0.y = (asuint((r0.y).x) != 0u) ? (r1.y).x : (r0.z).x;
+    // 原汇编行 145: add r0.yzw, r0.yyyy, l(0.000000, 1.000000, 0.666667, 0.333333)
+    r0.yzw = (r0.yyyy).yzw + (asfloat(uint4(0x00000000u,0x3f800000u,0x3f2aaaabu,0x3eaaaaabu))).yzw;
+    // 原汇编行 146: frc r0.yzw, r0.yyzw
+    r0.yzw = frac((r0.yyzw).yzw);
+    // 原汇编行 147: mad r0.yzw, r0.yyzw, l(0.000000, 6.000000, 6.000000, 6.000000), l(0.000000, -3.000000, -3.000000, -3.000000)
+    r0.yzw = mad((r0.yyzw).yzw,(asfloat(uint4(0x00000000u,0x40c00000u,0x40c00000u,0x40c00000u))).yzw,(asfloat(uint4(0x00000000u,0xc0400000u,0xc0400000u,0xc0400000u))).yzw);
+    // 原汇编行 148: add_sat r0.yzw, |r0.yyzw|, l(0.000000, -1.000000, -1.000000, -1.000000)
+    r0.yzw = saturate((abs(r0.yyzw)).yzw + (asfloat(uint4(0x00000000u,0xbf800000u,0xbf800000u,0xbf800000u))).yzw);
+    // 原汇编行 149: add r0.yzw, r0.yyzw, l(0.000000, -1.000000, -1.000000, -1.000000)
+    r0.yzw = (r0.yyzw).yzw + (asfloat(uint4(0x00000000u,0xbf800000u,0xbf800000u,0xbf800000u))).yzw;
+    // 原汇编行 150: add r1.y, r0.x, l(0.000100)
+    r1.y = (r0.x).x + (asfloat(0x38d1b717u)).x;
+    // 原汇编行 151: div r1.x, r1.x, r1.y
+    r1.x = (r1.x).x / (r1.y).x;
+    // 原汇编行 152: mad r0.yzw, r1.xxxx, r0.yyzw, l(0.000000, 1.000000, 1.000000, 1.000000)
+    r0.yzw = mad((r1.xxxx).yzw,(r0.yyzw).yzw,(asfloat(uint4(0x00000000u,0x3f800000u,0x3f800000u,0x3f800000u))).yzw);
+    // 原汇编行 153: mul r1.xyz, r0.yzwy, r0.xxxx
+    r1.xyz = (r0.yzwy).xyz * (r0.xxxx).xyz;
+    // 原汇编行 154: dp3 r1.x, r1.xyzx, l(0.212673, 0.715152, 0.072175, 0.000000)
+    r1.x = dot((r1.xyzx).xyz,(asfloat(uint4(0x3e59c6edu,0x3f371437u,0x3d93d07du,0x00000000u))).xyz);
+    // 原汇编行 155: mad r0.xyz, r0.xxxx, r0.yzwy, -r1.xxxx
+    r0.xyz = mad((r0.xxxx).xyz,(r0.yzwy).xyz,(-r1.xxxx).xyz);
+    // 原汇编行 156: mad r0.xyz, cb0[7].yyyy, r0.xyzx, r1.xxxx
+    r0.xyz = mad((_NativeGradeCB[7].yyyy).xyz,(r0.xyzx).xyz,(r1.xxxx).xyz);
+    // 原汇编行 157: max r0.xyz, r0.xyzx, l(0.000000, 0.000000, 0.000000, 0.000000)
+    r0.xyz = max((r0.xyzx).xyz,(asfloat(uint4(0x00000000u,0x00000000u,0x00000000u,0x00000000u))).xyz);
+    // 原汇编行 158: mov r0.w, l(1.000000)
+    r0.w = (asfloat(0x3f800000u)).x;
+    // 原汇编行 159: store_uav_typed u0.xyzw, vThreadID.xyzz, r0.xyzw
+    // DXGI 26 的无符号浮点写入截断至 6/6/5 尾数位。Unity 某些 D3D11 设备
+    // 只能以 RGBAHalf 创建 3D UAV，在 FP32 域先量化，避免写入 Half 时二次舍入。
+    // 次正规数的量化步长分别为 2^(-14-6)、2^(-14-6)、2^(-14-5)。
+    float3 rgb = min(r0.xyz, float3(65024, 65024, 64512));
+    float3 stepCount = float3(1048576, 1048576, 524288);
+    float3 normal = asfloat(asuint(rgb) & uint3(0xfffe0000u, 0xfffe0000u, 0xfffc0000u));
+    r0.xyz = rgb < exp2(-14.0) ? floor(rgb * stepCount) / stepCount : normal;
+    _OutputTexture[dispatchID] = r0;
+    // 原汇编行 160: ret
+    return;
+}

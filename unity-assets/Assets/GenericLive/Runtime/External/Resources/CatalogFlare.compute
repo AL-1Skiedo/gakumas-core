@@ -1,0 +1,22 @@
+#pragma kernel Update
+// ProFlareCompute.Update 0bad97a021163ca8d6e43272fe28b14db1f571bfa478e98ce97859b6f9efbe61
+// 原版在相机视口中单点读取反向 Z 深度，当前 D3D11 离屏渲染纹理的原点与视口一致。
+struct InputData { uint visible; float3 lens; float2 rates; };
+StructuredBuffer<InputData> _FlareInputs;
+RWStructuredBuffer<float2> _FlareFactors;
+Texture2D<float> _CameraDepthTexture;
+float _FlareStep;
+
+[numthreads(16,1,1)]
+void Update(uint3 id:SV_DispatchThreadID)
+{
+    InputData data=_FlareInputs[id.x];
+    uint width,height;
+    _CameraDepthTexture.GetDimensions(width,height);
+    uint2 px=(uint2)max(0,data.lens.xy*float2(width,height));
+    float depth=all(px<uint2(width,height))?_CameraDepthTexture.Load(int3(px,0)):0;
+    float target=(data.lens.z+0.000010 < depth)?0:1;
+    // 起始静帧、跳帧和切镜时无有效的上一帧深度，用原递推式的稳定值初始化。
+    if(_FlareStep<0) _FlareFactors[id.x]=data.visible?target.xx:float2(0,0);
+    else if(data.visible) _FlareFactors[id.x]=lerp(_FlareFactors[id.x],target.xx,saturate(data.rates*_FlareStep));
+}
