@@ -21,6 +21,47 @@
 - **Python**：Python 3.12（`pip install UnityPy==1.25.2 numpy imagecodecs pillow`）
 - **可选命令行工具**：`ffmpeg`（音视频封装）、`vgmstream-cli`（音频解码）
 
+## 离线导出曲包目录规范与 Unity 6 读取方式
+
+> **重要说明**：`gakumas-core` 仅定义**本地离线导出曲包目录**与 **Unity 6 URP 运行时读取合约**，不提供也不依赖任何线上资源接口（且与网页端 WebGL/Three.js 分片格式不通用）。第三方如需基于本仓库制作独立播放器（含移动端），请遵循 **AGPL-3.0** 协议，由用户本地导入或自行从合法获取的明文 `UnityFS` 资产离线转换。
+
+### 1. 曲包根目录结构（`shows/<songId>/`）
+
+Unity 6 播放器默认扫描 `<应用根目录>/shows/`（亦可通过命令行参数 `--songs-dir <目录>` 指定任意路径），每个包含 `song.json` 的子目录会被识别为一首可播放曲目（见 `Assets/GenericLive/Runtime/StudioPlayer.cs`、`StudioLibrary.cs`、`StudioShow.cs`）：
+
+```text
+shows/
+└── <songId>/                          # 单曲包目录（由 tools/ 离线脚本生成）
+    ├── song.json                      # 必需：主演出清单（反序列化为 LiveSongConfig）
+    ├── audio.pcm                      # 必需：48000 Hz、16-bit 双声道裸 PCM（4 字节/采样）
+    ├── meta.json                      # 可选：曲库展示元信息（title / artist / subtitle / category / accentColor / characters / aliases）
+    ├── jacket.png                     # 可选：封面图（支持 jacket.png / .jpg / .jpeg）
+    ├── cast/
+    │   └── actors-only.json           # 角色阵容与 stage 映射清单（由 song.json 的 castProgram 指定）
+    ├── tln_live_<songId>-camera.json  # 镜头与时间轴导演数据（由 directorPath / cameraPath 指定）
+    └── ...                            # 其余由 song.json 相对路径引用的舞台、灯光、特效、物理、观众席与二进制网格文件
+```
+
+### 2. `song.json` 核心字段合约（`LiveSongConfig`）
+
+`Assets/GenericLive/Runtime/Native/LiveSongConfig.cs` 以 `song.json` 所在目录为基准解析相对路径，关键字段如下：
+
+- **必填基础字段**：`programId`、`venue`、`timeline`、`fps`（`> 0`）、`totalFrames`（`> 0`）、`width`、`height`（可选 `fixedStepRate` 与 `fps` 一致以启用整数积分时钟）
+- **角色与镜头**：`castProgram`、`directorPath`、`cameraPath`、`actorRoot`、`faceBindings`、`faceMesh`、`body`、`hair`、`face`、`actorHairPath`、`swingPath`、`actorWindPath`、`propsPath`
+- **舞台 / 灯光 / 特效 / 后期**：`atlasPath`、`stageStream`、`performancePath`、`venueFxPath`、`lightingPath`、`probeSHA256`、`materialPath`、`rimPath`、`postPath`、`actorPostPath`、`crowdPath`、`crowdTextures`、`videoSourcePath`
+
+### 3. Unity 6 运行时读取入口
+
+本仓库提供两种零线上依赖的本地加载方式：
+
+1. **曲库 / 播放器模式（`StudioPlayer.cs` + `StudioLibrary.cs` + `StudioShow.cs`）**
+   - 启动时通过 `Catalog(directory)` 枚举 `--songs-dir`（默认 `<Application.dataPath>/../shows`）下全部含 `song.json` 的子目录；
+   - `SongCard.Read(folder)` 校验 `song.json` 并计算曲长（`totalFrames / fps`）；
+   - 选中曲目后由 `StudioPlayer` 读取 `audio.pcm` 与 `LiveSongConfig`，交由 `StudioShow`、`CatalogVenue`、`CatalogPerformance`、`GenericLiveCast` 与 `ILiveModule` 管线装配播放；
+   - 常用启动参数：`--songs-dir <曲包根目录>`、`--song <programId>`（直开指定曲目）、`--run-dir <日志目录>`。
+2. **环境变量单曲直连模式（`LiveSongConfig.cs`）**
+   - 设置环境变量 `GAKUMAS_GENERIC_PIPELINE=1` 与 `GAKUMAS_LIVE_CONFIG=<path/to/song.json>`（可选 `GAKUMAS_GENERIC_RES=1920x816` 覆盖输出分辨率），运行时通过 `LiveSongConfig.Current` 直接加载单曲配置。
+
 ## 开源协议（GNU AGPL-3.0）
 
 本项目由 **kiedo** 开源，采用 **[GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE)** 许可协议发布：
