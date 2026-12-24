@@ -11,6 +11,7 @@
 ## 目录结构
 
 - `tools/` — Python 离线提取、合约校验、灯光/物理/特效烘焙与音频对齐脚本（需 Python 3.12 + `UnityPy==1.25.2`、`numpy`、`imagecodecs`、`pillow`）
+  - `tools/studio_pipeline/` — 自研无版权纯解析辅助模块：`motion_scalar.py`（Unity 压缩动画曲线与标量轨道解析）与 `web_camera.py`（镜头控制器拓扑与关键帧解析），供 `performance_export.py` 直接调用
 - `unity-assets/` — Unity 6 URP 工程自研脚本与着色器（`Assets/*.cs`、`Assets/*.shader`、`Assets/Editor/`、`Assets/GenericLive/`、`Assets/LiveRebuild/`、`Assets/Shaders/`、`Assets/R7NativeGrading/`、`Assets/R7bNativeGrading/`、`ProjectSettings/`、`Packages/manifest.json`）
 - `LICENSE` — GNU Affero General Public License v3.0（AGPL-3.0）完整许可文本
 - `THIRD_PARTY_NOTICES.md` — 第三方开源许可、前人参考项目致谢与致歉声明
@@ -80,6 +81,102 @@ shows/
 2. **音频输出（`winmm.dll` → Unity `AudioSource`）**：`Assets/GenericLive/Studio/LiveWaveTransport.cs` 调用了 Windows `winmm.dll`（`waveOut*`），移动端请改用 Unity 原生 `AudioSource`（`StudioPlayer.ReadTrack` 已提供 `AudioClip` 读取实现）；
 3. **Windows 诊断 API 与盘符检查**：`StudioPlayer.cs`（`pdh.dll` / `kernel32.dll` / `psapi.dll` 及 `D:\` 日志路径校验）与 `GenericMonitor.cs`（`kernel32.dll`）需用 `#if UNITY_STANDALONE_WIN` 隔离，并将日志路径改为 `Application.persistentDataPath`；
 4. **移动端 GPU 渲染预算**：`GenericActorShadowFeature` 默认 4096 阴影图、`GenericDeferredFeature` MRT 与 `GenericFlare.compute` 需按目标机型的 Vulkan / OpenGL ES 3 能力做分辨率与特性降级。
+
+---
+
+## 资源转换管线、辅助工具用法与工程构建指南
+
+### 1. 明文 UnityFS → 离线曲包转换管线
+
+> **合规边界说明**：本仓库**仅包含**面向标准明文 `UnityFS` 的纯解析与烘焙脚本，不包含任何加密清单解密逻辑、密钥或未授权第三方解包器（如原始工作区中涉及加密清单读取的 `catalog.py` 未纳入本仓库）。所有输入资产须由用户自行合法准备为标准明文 `UnityFS`。
+
+#### 核心产物生成方式
+| 产物 | 生成方式与源码对应 |
+| --- | --- |
+| `stage.stream`（`stageStream`） | 由 `tools/generic_stage.py` 读取明文 `UnityFS` 的 CAB/PPtr 场景网格、顶点流与原始纹理块并输出二进制流。Unity 编辑器模式下（`Assets/Editor/GenericLive/GenericStage.cs`）当 `song.json` 中 `stageStream` 为空时会自动通过 `live_python6.py` 管道拉起 `generic_stage.py`；**Standalone 播放器必须预先固化为离线 `stage.stream`**。 |
+| `song.json` | 单曲主清单（反序列化为 `LiveSongConfig`），汇总各子脚本产物相对路径与帧率/总帧数元数据，可按上文 `LiveSongConfig` 合约由脚本拼装生成。 |
+| `cast/actors-only.json` | 单曲演员阵容与舞台节点映射清单（body/hair/face 部件与舞台槽位），由上层装配器按曲目生成，运行时由 `StudioLibrary.cs` 按 `cfg.castProgram`（默认 `cast/actors-only.json`）读取。 |
+| `FaceMesh.asset` | 从本地明文角色 `mdl_chr_*-base-*_face` `UnityFS` 包中提取并保存为 Unity 序列化 `Mesh` 资产（含表情 BlendShapes），供 `StudioBindings.faceKeys` 与 `M1_RigCameraSyncModule.cs` 绑定。因属于受版权保护的角色网格资产，仓库中不附带该文件。 |
+
+#### 单曲典型转换顺序与命令示例
+```powershell
+# 0. 准备 Python 3.12 环境
+pip install UnityPy==1.25.2 numpy imagecodecs pillow
+
+# 1. 建立场馆 CAB/PPtr 索引与合约（generic_venue.py / build_stage_contract.py）
+python -B tools/generic_venue.py <song.json> <installed.json> <catalog.json> <venue_bundle_key>
+
+# 2. 导出舞台二进制流 stage.stream（含几何、纹理块、激光/环境轨）
+python -B tools/generic_stage.py <path/to/song.json> > shows/<songId>/stage.stream
+
+# 3. 导出相机控制器、表情轨与材质覆盖（自动调用 tools/studio_pipeline/motion_scalar.py 与 web_camera.py）
+python -B tools/performance_export.py --config <path/to/song.json> --out shows/<songId>/performance
+
+# 4. 导出灯光程序、特效、后处理、物理摆动、观众席贴图与大屏视频
+python -B tools/generic_light_program.py <path/to/song.json> ...
+python -B tools/generic_vfx.py <path/to/song.json> ...
+python -B tools/generic_motion_volume.py <path/to/song.json> shows/<songId>/post.json
+python -B tools/generic_actor_swing.py <path/to/song.json> ...
+python -B tools/generic_crowd_maps.py <path/to/song.json> shows/<songId>/crowd
+python -B tools/generic_movie.py <path/to/song.json> ...
+
+# 5. 将音频转为 48000 Hz、16-bit 双声道裸 PCM
+ffmpeg -i <source_audio> -f s16le -acodec pcm_s16le -ar 48000 -ac 2 shows/<songId>/audio.pcm
+```
+
+#### 附带纯解析小工具（`tools/studio_pipeline/`）
+- **`motion_scalar.py`**：纯 Python 标准库实现，提供 `ScalarClip` 类解析 Unity `AnimationClip` 的 `m_MuscleClip` 压缩流与标量/浮点曲线（支持 `crc32` 绑定查询与帧插值），供 `performance_export.py` 解析表情与相机标量轨道，也可单独作为库导入：
+  ```python
+  from tools.studio_pipeline.motion_scalar import ScalarClip
+  clip = ScalarClip(unity_anim_clip_typetree)
+  val = clip.sample(curve_key, time_sec)
+  ```
+- **`web_camera.py`**：基于 `numpy` + 标准库，提供 `_controllers(...)` 解析 Live 镜头控制器层级与关键帧变换，供 `performance_export.py` 导出相机控制器标识与轨道数据。
+
+---
+
+### 2. 资源来源（DMM vs Android）与跨曲复用
+
+1. **DMM 与 Android `UnityFS` 兼容性**：
+   - 本管线在 **DMM（Windows）明文 `UnityFS`** 上完成开发与验证；解析层基于标准 `UnityPy==1.25.2`，可直接读取标准明文 **Android `UnityFS`**；
+   - **差异点在于纹理压缩格式**：DMM 以 `BC7` / `BC6H` 为主，Android 以 `ASTC` / `ETC2` 为主。直接转换 Android 资产时，需在导出脚本与 Unity 端加载器中同步放开 `ASTC` / `ETC2` 透传或统一解码。
+2. **角色、服装、舞台跨曲复用**：
+   - 底层数据天然支持按角色/服装/舞台独立存储；当前公开版 `LiveSongConfig` 以单曲目录 `shows/<songId>/` 相对路径加载，移动端播放器可在 `StudioLibrary` / `GenericLiveCast` 中扩展一层公共资源池（如 `shared/actors/`、`shared/venues/`）实现跨曲去重与动态换装。
+3. **与网页端中间数据的关系**：
+   - 网页端 WebGL/Three.js 转换器是**单向消费**本仓库导出的 `shows/<songId>/` 离线曲包再转码为浏览器静态分片；因此上游离线曲包格式完全同源，但网页端最终产物不能直接回喂 Unity 6。
+
+---
+
+### 3. 从全新克隆到构建 Unity 6 独立播放器
+
+1. **准备工程**：创建或打开 Unity **`6000.0.77f1` URP** 工程，将本仓库 `unity-assets/` 下的 `Assets/`、`Packages/`、`ProjectSettings/` 拷贝至工程根目录。
+2. **补齐 `Newtonsoft.Json` 依赖**：
+   - 原始工程在 `Assets/GenericLive/Runtime/External/Newtonsoft.Json.dll` 使用的是 **`Newtonsoft.Json 13.0.1`**（MIT License，`FileVersion=13.0.1.25517`）；
+   - 请从 NuGet 获取官方 `Newtonsoft.Json 13.0.1`（`netstandard2.0`）放回该路径，或通过 Unity Package Manager 安装官方包 `com.unity.nuget.newtonsoft-json`（使用 UPM 安装时请删除孤立的 `Newtonsoft.Json.dll.meta` 以避免重复定义冲突）。
+3. **准备 `FaceMesh.asset`（或改造为运行时加载）**：
+   - `Assets/Editor/LiveStudioBuild.cs` 构建时会扫描 `Assets/` 下文件名以 `FaceMesh.asset` 结尾的 `Mesh` 资产写入 `StudioBindings`，若缺失会抛出 `Missing studio bindings`；
+   - 桌面测试可从本地明文 `*_face` 包提取并保存至少一个 `Assets/<Name>FaceMesh.asset`；**Android 通用播放器建议移除 `paths.Length == 0` 强校验**，并改造 `StudioBindings.MeshFor` / `M1_RigCameraSyncModule` 从外部曲包动态加载面部网格。
+4. **配置构建环境变量并执行 `LiveStudioBuild.Build`**：
+   - `GAKUMAS_LIVE_CONFIG`：指向至少一个已准备好的本地 `song.json`（或改设 `GAKUMAS_STUDIO_MATERIALS` 指向材质关键字清单），供 `LiveStudioBuild.Variants()` 收集 Shader Keyword 变体，防止 Release 构建被 Unity 裁剪；
+   - `M9_OUT_DIR`：构建日志输出目录（生成 `shaders.txt`、`variant-keywords.txt`、`summary.txt`、`done.txt`）；
+   - `GAKUMAS_STUDIO_EXE`：目标可执行文件输出路径（⚠️ `LiveStudioBuild.cs` 第 57 行原含本机路径防误写校验 `D:\uma\render-out\unity_studio_player\`，跨机/移植构建时请先移除该硬编码校验）；
+   - `GAKUMAS_STUDIO_IL2CPP=1`（可选）：启用 IL2CPP Release 构建；
+   - ⚠️ `LiveStudioBuild.cs` 默认固定 `BuildTarget.StandaloneWindows64`、`Direct3D11` 与 `MeshDeformation.GPU`，构建 Android 请切换为 `BuildTarget.Android` 与 `Vulkan / OpenGLES3`。
+
+---
+
+### 4. 独立摄影场景（非 Live 场景）说明
+
+- 当前 `gakumas-core` 仓库**仅覆盖 Live 演出时间轴播放器**，不包含独立于 Live 时间轴的角色展示、衣帽间、休息室、练习室或教室等非 Live 场景的 Unity 6 运行时加载实现。
+- 第三方移动端若需实现独立摄影/换装场景，可在复用本仓库角色着色器（`GenericLive/Actor/*`）、蒙皮与物理摆动模块的基础上自行编写轻量场景控制器。
+
+---
+
+## 免责声明
+
+- 本项目为粉丝自制的**非商业研究与学习工具**，与 Bandai Namco Entertainment、QualiArts 及其他相关版权方无任何关联。
+- 本仓库**不包含、也不提供**任何受版权保护的游戏原始资源（模型、贴图、音频、视频、剧本数据）、解密密钥、在线资源接口或未授权第三方解包器源码。
+- 使用者应自行确保所有输入资产来源合法，仅在法律法规与相关开源协议（AGPL-3.0 及 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 所列上游许可）允许的范围内使用本源码；因违规使用、传播版权内容或非法解包所产生的一切责任由使用者自行承担。
 
 ## 开源协议（GNU AGPL-3.0）
 

@@ -42,6 +42,7 @@
 | 组件名称 | 许可证 | 项目地址 | 用途 |
 | --- | --- | --- | --- |
 | **UnityPy** (`1.25.2`) | MIT License | https://github.com/K0lb3/UnityPy | 解析标准明文 UnityFS AssetBundle 与 Timeline / 网格 / 贴图资产 |
+| **Newtonsoft.Json** (`13.0.1`) | MIT License | https://github.com/JamesNK/Newtonsoft.Json | Unity 6 C# 侧 `song.json` 与材质变体清单反序列化（需自行从 NuGet 或 Unity UPM `com.unity.nuget.newtonsoft-json` 安装） |
 | **NumPy** | BSD-3-Clause License | https://numpy.org/ | 骨骼矩阵、曲线采样与物理摆动数值计算 |
 | **imagecodecs** | BSD-3-Clause License | https://github.com/cgohlke/imagecodecs | BC7 / 压缩纹理编解码 |
 | **Pillow (PIL)** | MIT-CMU / HPND License | https://python-pillow.org/ | 贴图导出与图像校验 |

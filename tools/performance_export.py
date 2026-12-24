@@ -12,7 +12,11 @@ import numpy as np
 import UnityPy
 from UnityPy.helpers.MeshHelper import MeshHandler
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools/studio_pipeline'))
+_local_pipeline = Path(__file__).resolve().parent / 'studio_pipeline'
+if _local_pipeline.is_dir():
+    sys.path.insert(0, str(_local_pipeline))
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools/studio_pipeline'))
 from motion_scalar import ScalarClip
 from web_camera import _controllers
 
