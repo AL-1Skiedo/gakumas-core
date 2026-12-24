@@ -62,6 +62,25 @@ shows/
 2. **环境变量单曲直连模式（`LiveSongConfig.cs`）**
    - 设置环境变量 `GAKUMAS_GENERIC_PIPELINE=1` 与 `GAKUMAS_LIVE_CONFIG=<path/to/song.json>`（可选 `GAKUMAS_GENERIC_RES=1920x816` 覆盖输出分辨率），运行时通过 `LiveSongConfig.Current` 直接加载单曲配置。
 
+## 常见问题、可选原生插件与跨平台（Android）移植说明
+
+### 1. 在线资源接口与动态加载边界
+- **无在线资源接口**：本工程为纯离线本地架构，不包含也不提供任何在线资源获取、索引或热更新接口；
+- **支持动态加载新曲目**：无需重新构建 Unity 工程，向 `--songs-dir`（默认 `shows/`）热增删符合上述 `song.json` 合约的子目录即可识别并切换新歌与对应舞台/阵容；
+- **跨曲自由换装/换角色**：当前公开版按单曲 `song.json` + `cast/actors-only.json` 整曲装载，运行时跨曲动态替换角色或服装需自行扩展 `GenericLiveCast`。
+
+### 2. 原生库依赖（`StudioShadowFit` & `StudioGpuCost`）
+两者均为**可选加速/性能剖析插件，缺失不影响工程编译与正常播放**：
+- `StudioShadowFit`（`GenericActorShadowFeature.cs`）：角色阴影包围盒拟合的原生 SIMD 加速，源码内部已自带 `try/catch` 降级至纯 C# 托管实现（`transformUnavailable` / `fitUnavailable`）；
+- `StudioGpuCost`（`GpuCost.cs` / `StudioPlayer.cs`）：仅在 Windows DX11 下启用 `--gpu-cost` 性能打点时使用，在 `GpuCost.cs` 中已被 `#if UNITY_STANDALONE_WIN` 隔离（移植非 Windows 平台时给 `StudioPlayer.cs` 的 `DllImport` 补齐同等宏隔离即可）。
+
+### 3. 工程独立编译与 Android 跨平台移植注意事项
+在 Windows Unity 6 (`6000.0.77f1` URP) 下准备好本地曲包即可独立编译运行（`Assets/Editor/` 下脚本仅用于开发期校验，不参与 Standalone 运行）。若计划移植至 **Android / 移动端**，除 DX11 基准检查外需重点适配以下 4 项：
+1. **纹理格式（`BC7` / `BC6H` → `ASTC` / `ETC2` / `RGBA32`）**：`GenericGpuCrowd.cs`、`GenericGpuCrowdProjection.cs`、`CatalogVenue.cs`、`GenericCastModule.cs`、`LivePerformance.cs` 默认加载桌面压缩格式 `TextureFormat.BC7` / `BC6H`，移动端需改为 ASTC/ETC2 或未压缩 RGBA32；
+2. **音频输出（`winmm.dll` → Unity `AudioSource`）**：`Assets/GenericLive/Studio/LiveWaveTransport.cs` 调用了 Windows `winmm.dll`（`waveOut*`），移动端请改用 Unity 原生 `AudioSource`（`StudioPlayer.ReadTrack` 已提供 `AudioClip` 读取实现）；
+3. **Windows 诊断 API 与盘符检查**：`StudioPlayer.cs`（`pdh.dll` / `kernel32.dll` / `psapi.dll` 及 `D:\` 日志路径校验）与 `GenericMonitor.cs`（`kernel32.dll`）需用 `#if UNITY_STANDALONE_WIN` 隔离，并将日志路径改为 `Application.persistentDataPath`；
+4. **移动端 GPU 渲染预算**：`GenericActorShadowFeature` 默认 4096 阴影图、`GenericDeferredFeature` MRT 与 `GenericFlare.compute` 需按目标机型的 Vulkan / OpenGL ES 3 能力做分辨率与特性降级。
+
 ## 开源协议（GNU AGPL-3.0）
 
 本项目由 **kiedo** 开源，采用 **[GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE)** 许可协议发布：
